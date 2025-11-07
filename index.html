@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Line Repeater with WhatsApp Send</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center justify-center">
+  <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md text-center">
+    <h1 class="text-2xl font-bold text-indigo-600 mb-4">Line Repeater</h1>
+
+    <!-- Input for line -->
+    <input
+      id="userLine"
+      type="text"
+      placeholder="Enter your line..."
+      class="border border-gray-300 rounded-lg p-2 w-full mb-3 focus:ring-2 focus:ring-indigo-400"
+    />
+
+    <!-- Input for number -->
+    <input
+      id="repeatCount"
+      type="number"
+      placeholder="Enter number of times..."
+      class="border border-gray-300 rounded-lg p-2 w-full mb-3 focus:ring-2 focus:ring-indigo-400"
+    />
+
+    <!-- Generate Button -->
+    <button
+      onclick="generateLines()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg w-full transition-all mb-3"
+    >
+      Print Lines
+    </button>
+
+    <!-- Copy & WhatsApp buttons -->
+    <div id="actionButtons" class="hidden space-y-3">
+      <div class="flex justify-center space-x-2">
+        <button
+          onclick="copyOutput()"
+          class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg transition"
+        >
+          📋 Copy All
+        </button>
+        <button
+          onclick="toggleWhatsAppSection()"
+          class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded-lg transition"
+        >
+          💬 Send via WhatsApp
+        </button>
+      </div>
+
+      <!-- WhatsApp Section -->
+      <div id="whatsappSection" class="hidden mt-3 space-y-2 text-left">
+        <label class="block text-sm font-medium text-gray-600">Select WhatsApp Number:</label>
+        <select
+          id="whatsappNumber"
+          class="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-emerald-400"
+        >
+          <option value="">-- Select Number --</option>
+          <option value="919876543210">+91 9028546903</option>
+          <option value="918765432109">+91 7219274312</option>
+          <option value="917654321098">+91 </option>
+        </select>
+
+        <!-- Add new number -->
+        <div class="flex space-x-2 mt-2">
+          <input
+            id="newNumber"
+            type="text"
+            placeholder="Add new number (e.g. 919999888777)"
+            class="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-emerald-400"
+          />
+          <button
+            onclick="addNewNumber()"
+            class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 rounded-lg"
+          >
+            ➕
+          </button>
+        </div>
+
+        <button
+          onclick="sendToWhatsApp()"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg w-full transition"
+        >
+          🚀 Send Message
+        </button>
+      </div>
+    </div>
+
+    <!-- Output area -->
+    <div id="output" class="mt-4 text-left max-h-60 overflow-y-auto border-t pt-3"></div>
+  </div>
+
+  <script>
+    // Generate repeated lines
+    function generateLines() {
+      const line = document.getElementById("userLine").value.trim();
+      const count = parseInt(document.getElementById("repeatCount").value);
+      const outputDiv = document.getElementById("output");
+      const actionButtons = document.getElementById("actionButtons");
+
+      outputDiv.innerHTML = "";
+      actionButtons.classList.add("hidden");
+
+      if (!line || isNaN(count) || count <= 0) {
+        outputDiv.innerHTML =
+          '<p class="text-red-500">Please enter a valid line and number!</p>';
+        return;
+      }
+
+      let content = "";
+      for (let i = 1; i <= count; i++) {
+        content += `${i}. ${line}\n`;
+      }
+
+      outputDiv.innerHTML = `<pre class="whitespace-pre-wrap">${content}</pre>`;
+      actionButtons.classList.remove("hidden");
+    }
+
+    // Copy all output
+    function copyOutput() {
+      const text = document.getElementById("output").innerText;
+      if (!text.trim()) {
+        alert("Nothing to copy!");
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Copied to clipboard!");
+      });
+    }
+
+    // Toggle WhatsApp section
+    function toggleWhatsAppSection() {
+      const section = document.getElementById("whatsappSection");
+      section.classList.toggle("hidden");
+    }
+
+    // Add new WhatsApp number to dropdown
+    function addNewNumber() {
+      const newNumber = document.getElementById("newNumber").value.trim();
+      const select = document.getElementById("whatsappNumber");
+
+      if (!newNumber.match(/^\d{10,15}$/)) {
+        alert("Enter a valid WhatsApp number with country code (e.g., 919999888777)");
+        return;
+      }
+
+      const option = document.createElement("option");
+      option.value = newNumber;
+      option.textContent = `${newNumber}`;
+      select.appendChild(option);
+      select.value = newNumber;
+      document.getElementById("newNumber").value = "";
+      alert("New number added!");
+    }
+
+    // Send message via WhatsApp
+    function sendToWhatsApp() {
+      const text = document.getElementById("output").innerText.trim();
+      const number = document.getElementById("whatsappNumber").value;
+
+      if (!text) {
+        alert("No message to send!");
+        return;
+      }
+
+      if (!number) {
+        alert("Please select or add a WhatsApp number!");
+        return;
+      }
+
+      const encodedText = encodeURIComponent(text);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      let url;
+      if (isMobile) {
+        url = `whatsapp://send?phone=${number}&text=${encodedText}`;
+      } else {
+        url = `https://wa.me/${number}?text=${encodedText}`;
+      }
+
+      window.open(url, "_blank");
+    }
+  </script>
+</body>
+</html>
