@@ -59,9 +59,8 @@
           class="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-emerald-400"
         >
           <option value="">-- Select Number --</option>
-          <option value="919028546903">+91 9028546903</option>
-          <option value="917219274312">+91 7219274312</option>
-          <option value="91">+91 </option>
+          <option value="919028546903">Aachal - 9028546903 </option>
+          <option value="917219274312">Yegnesh - 7219274312</option>
         </select>
 
         <!-- Add new number -->
@@ -70,6 +69,12 @@
             id="newNumber"
             type="text"
             placeholder="Add new number (e.g. 919999888777)"
+            class="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-emerald-400"
+          />
+          <input
+            id="newName"
+            type="text"
+            placeholder="Enter Name"
             class="border border-gray-300 rounded-lg p-2 w-full focus:ring-2 focus:ring-emerald-400"
           />
           <button
@@ -140,6 +145,7 @@
     // Add new WhatsApp number to dropdown
     function addNewNumber() {
       const newNumber = document.getElementById("newNumber").value.trim();
+      const newName = document.getElementById("newName").value.trim();
       const select = document.getElementById("whatsappNumber");
 
       if (!newNumber.match(/^\d{10,15}$/)) {
@@ -149,10 +155,13 @@
 
       const option = document.createElement("option");
       option.value = newNumber;
-      option.textContent = `${newNumber}`;
+      option.value = newName;
+      option.textContent = `${newName} - ${newNumber}`;
       select.appendChild(option);
       select.value = newNumber;
+      select.value = newName;
       document.getElementById("newNumber").value = "";
+      document.getElementById("newName").value = "";
       alert("New number added!");
     }
 
